@@ -1,0 +1,163 @@
+[
+ {
+  "id": "AHV-R01",
+  "level": "block",
+  "when": [
+   {
+    "field": "rdm",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "Uses a raw device mapping (RDM)",
+  "fix": "Copy the data to a virtual disk, or present the storage to the guest as a Nutanix volume group."
+ },
+ {
+  "id": "AHV-R02",
+  "level": "block",
+  "when": [
+   {
+    "field": "shared_disk",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "Shares a disk with another VM",
+  "fix": "Rebuild the cluster on AHV with a volume group, then move the data."
+ },
+ {
+  "id": "AHV-R03",
+  "level": "block",
+  "when": [
+   {
+    "field": "passthrough",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "Uses a passed-through device, such as a GPU",
+  "fix": "Choose AHV hosts with a supported GPU, then rebuild the device assignment."
+ },
+ {
+  "id": "AHV-R04",
+  "level": "fix",
+  "when": [
+   {
+    "field": "esxi",
+    "op": "unlike",
+    "value": "^(6\\.5|6\\.7|7\\.0|8\\.0)"
+   }
+  ],
+  "why": "ESXi version is outside the Move 6.3.3 source list",
+  "fix": "Update the host to a supported release, or use the Move release that lists your version."
+ },
+ {
+  "id": "AHV-R05",
+  "level": "fix",
+  "when": [
+   {
+    "field": "secure_boot",
+    "op": "is",
+    "value": true
+   },
+   {
+    "field": "os",
+    "op": "like",
+    "value": "centos.*8\\.[45]"
+   }
+  ],
+  "why": "CentOS 8.4 or 8.5 with Secure Boot may not start on AHV",
+  "fix": "Plan to turn off Secure Boot or reset its keys, and test this VM first."
+ },
+ {
+  "id": "AHV-R06",
+  "level": "fix",
+  "when": [
+   {
+    "field": "snapshots",
+    "op": "over",
+    "value": 0
+   }
+  ],
+  "why": "Has snapshots",
+  "fix": "Delete or consolidate them before the first copy."
+ },
+ {
+  "id": "AHV-R07",
+  "level": "fix",
+  "when": [
+   {
+    "field": "tools_running",
+    "op": "is",
+    "value": false
+   }
+  ],
+  "why": "VMware Tools is not running",
+  "fix": "Start or repair VMware Tools, or prepare the guest by hand."
+ },
+ {
+  "id": "AHV-R08",
+  "level": "fix",
+  "when": [
+   {
+    "field": "independent_disk",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "Has an independent disk, which snapshots skip",
+  "fix": "Change the disk to dependent mode while the VM is off."
+ },
+ {
+  "id": "AHV-R09",
+  "level": "fix",
+  "when": [
+   {
+    "field": "encrypted",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "VM is encrypted",
+  "fix": "Give the Move account the direct access permission for cryptographic operations, or decrypt first."
+ },
+ {
+  "id": "AHV-R10",
+  "level": "fix",
+  "when": [
+   {
+    "field": "os",
+    "op": "like",
+    "value": "2003|2008|windows (xp|7)|32-bit"
+   }
+  ],
+  "why": "Old or 32-bit Windows",
+  "fix": "Install the VirtIO drivers by hand and check that AHV still supports this system."
+ },
+ {
+  "id": "AHV-R11",
+  "level": "note",
+  "when": [
+   {
+    "field": "vtpm",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "why": "Has a virtual TPM",
+  "fix": "Use Prism Central as the target, and have disk recovery keys ready."
+ },
+ {
+  "id": "AHV-R12",
+  "level": "note",
+  "when": [
+   {
+    "field": "total_gb",
+    "op": "over",
+    "value": 10000
+   }
+  ],
+  "why": "Large VM",
+  "fix": "Start the first copy days early, and keep it in a wave of its own."
+ }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+# Real inventories describe your environment. Keep them out of Git.
+*.private.csv

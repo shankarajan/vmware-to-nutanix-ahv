@@ -1,0 +1,243 @@
+[
+ {
+  "id": "AHV-01",
+  "stage": "Preparing",
+  "symptom": "Move cannot connect to vCenter or an ESXi host",
+  "match": [
+   "connection refused",
+   "port 902"
+  ],
+  "cause": "The Move appliance cannot reach vCenter on TCP 443, or the hosts on TCP 902. DNS is the other common reason.",
+  "check": "From the Move appliance, resolve every host name, then test both ports.",
+  "fix": "Open the ports from Move to vCenter and to **every** host, not only the first one.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-02",
+  "stage": "Preparing",
+  "symptom": "Move says a permission is missing in vCenter",
+  "match": [
+   "permission",
+   "privilege"
+  ],
+  "cause": "The account lacks two permissions that are easy to miss: \"Provisioning: Allow virtual machine download\" and \"Cryptographic Operations: Direct Access\".",
+  "check": "Look at the role on the vCenter object itself, and check that it applies to child objects.",
+  "fix": "Add both permissions to the role used by Move.",
+  "source": "[Nutanix Move 6.3.3](https://next.nutanix.com/product-updates/nutanix-move-6-3-3-45958)"
+ },
+ {
+  "id": "AHV-03",
+  "stage": "Preparing",
+  "symptom": "Move loses contact with part of the network",
+  "match": [
+   "172.17",
+   "172.18"
+  ],
+  "cause": "Move uses 172.17.0.0/16 and 172.18.0.0/16 inside the appliance. Your own networks may use them too.",
+  "check": "Compare those ranges with your vCenter, host and guest networks.",
+  "fix": "Place Move where those ranges are not needed, or ask Nutanix support how to change them.",
+  "source": "[Nutanix Move 6.3.3](https://next.nutanix.com/product-updates/nutanix-move-6-3-3-45958)"
+ },
+ {
+  "id": "AHV-04",
+  "stage": "Preparing",
+  "symptom": "Preparing a Windows VM fails",
+  "match": [
+   "winrm",
+   "5985",
+   "5986"
+  ],
+  "cause": "Move cannot sign in to the guest. Remote management is off, a firewall blocks it, or User Account Control limits the account.",
+  "check": "Test Windows Remote Management from another server with the same account.",
+  "fix": "Fix the access, or choose manual preparation and run the script that Move shows.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-05",
+  "stage": "Copying data",
+  "symptom": "Failed to query changed blocks for snapshot",
+  "match": [
+   "0x3008",
+   "cbt",
+   "changed block"
+  ],
+  "cause": "Changed block tracking is on for the VM but not for every disk, or its tracking data is damaged.",
+  "check": "Open the source agent log on Move, and look at the tracking setting of each disk.",
+  "fix": "Delete all snapshots, turn tracking off, take and delete one snapshot, then start the migration plan again.",
+  "source": "Nutanix community, [changed block error](https://next.nutanix.com/move-application-migration-19/move-cutover-fails-40438) and [turning tracking off first](https://next.nutanix.com/ahv-virtualization-27/nutanix-move-veeam-45057)"
+ },
+ {
+  "id": "AHV-06",
+  "stage": "Copying data",
+  "symptom": "DirectPath migration fails with two datastores that share a name",
+  "match": [
+   "directpath",
+   "same name"
+  ],
+  "cause": "Two clusters in one datacenter have datastores with the same name but different contents.",
+  "check": "List datastore names for each cluster in the datacenter.",
+  "fix": "Give each datastore a unique name before you create the plan.",
+  "source": "[Nutanix Move 6.3.3](https://next.nutanix.com/product-updates/nutanix-move-6-3-3-45958)"
+ },
+ {
+  "id": "AHV-07",
+  "stage": "Copying data",
+  "symptom": "The copy is slow or never catches up",
+  "match": [
+   "slow",
+   "stuck seeding"
+  ],
+  "cause": "The link is too small for the daily change, too many VMs copy at once, or backup jobs use the same snapshots.",
+  "check": "Run `python -m preflight transfer`, then compare it with the real rate in Move.",
+  "fix": "Make waves smaller, move backups to another time, and use a faster path between the platforms.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-08",
+  "stage": "Copying data",
+  "symptom": "Snapshots pile up on the source VM",
+  "match": [
+   "consolidation",
+   "disk consolidation needed"
+  ],
+  "cause": "A backup product and Move both take snapshots, and one could not be removed.",
+  "check": "Look for a consolidation warning in vCenter, and free space on the datastore.",
+  "fix": "Pause backups for the wave, consolidate, then continue. Turn backups on again after cutover.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-09",
+  "stage": "Cutover",
+  "symptom": "Cutover fails because the cluster has no room for the VM",
+  "match": [
+   "exceed",
+   "not enough resources"
+  ],
+  "cause": "The target VM asks for more CPU or memory than the cluster can give. Changing the size afterwards may not help.",
+  "check": "Compare the VM with free memory on one host, not on the whole cluster.",
+  "fix": "Delete the target VM that Move already created, correct the size, then retry.",
+  "source": "[Nutanix Move 6.3.3](https://next.nutanix.com/product-updates/nutanix-move-6-3-3-45958)"
+ },
+ {
+  "id": "AHV-10",
+  "stage": "Cutover",
+  "symptom": "Windows stops with a blue screen on first start",
+  "match": [
+   "0x7b",
+   "inaccessible boot device"
+  ],
+  "cause": "The VirtIO storage driver was not installed before the move.",
+  "check": "Start the VM with its system disk attached as SATA. If it starts, the driver is the cause.",
+  "fix": "Install Nutanix VirtIO, add a small SCSI disk so Windows loads the driver, then attach the system disk as SCSI again.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-11",
+  "stage": "Cutover",
+  "symptom": "Linux stops at a dracut or emergency prompt",
+  "match": [
+   "dracut",
+   "/dev/vda",
+   "emergency mode"
+  ],
+  "cause": "The start-up image has no VirtIO driver, or a file still names disks as /dev/sdX.",
+  "check": "Run `lsinitrd` and search for virtio. Read /etc/fstab for device names.",
+  "fix": "Attach the disk as SCSI so names stay /dev/sdX, or rebuild the image with VirtIO drivers and use UUIDs in fstab.",
+  "source": "[Citrix CTX691281](https://support.citrix.com/external/article/CTX691281/elm-wont-boot-after-migrating-elm-from-v.html), the same fault on one appliance"
+ },
+ {
+  "id": "AHV-12",
+  "stage": "Cutover",
+  "symptom": "A CentOS VM with Secure Boot does not start",
+  "match": [
+   "secure boot",
+   "centos 8.4",
+   "centos 8.5"
+  ],
+  "cause": "Known issue in Move 6.3.3 for CentOS 8.4 and 8.5.",
+  "check": "Open the VM console and read the firmware message.",
+  "fix": "Turn off Secure Boot, or reset its keys in the boot manager.",
+  "source": "[Nutanix Move 6.3.3](https://next.nutanix.com/product-updates/nutanix-move-6-3-3-45958)"
+ },
+ {
+  "id": "AHV-13",
+  "stage": "Cutover",
+  "symptom": "A UEFI VM waits a long time before it starts",
+  "match": [
+   "bdsdxe",
+   "uefi",
+   "dvd-rom"
+  ],
+  "cause": "The firmware tries an empty DVD drive or an old boot entry first.",
+  "check": "Read the console for a failed boot entry.",
+  "fix": "Remove the unused DVD drive, or correct the boot order.",
+  "source": "Nutanix community, [slow first start](https://next.nutanix.com/ahv-virtualization-27/post-esxi-to-ahv-migration-vm-online-delay-30-minutes-observed-42531)"
+ },
+ {
+  "id": "AHV-14",
+  "stage": "After the move",
+  "symptom": "The VM has no network, or Windows says the address is already in use",
+  "match": [
+   "ghost nic",
+   "ip conflict",
+   "already in use"
+  ],
+  "cause": "The old VMware network card is still registered with the fixed address, or the network on AHV has the wrong VLAN.",
+  "check": "Show hidden devices in Device Manager. Compare the VLAN number with the old port group.",
+  "fix": "Remove the old card, set the address again, and correct the VLAN on the AHV network.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-15",
+  "stage": "After the move",
+  "symptom": "Data disks are offline in Windows",
+  "match": [
+   "offline",
+   "san policy"
+  ],
+  "cause": "Windows treats the disks as new shared storage because of its SAN policy.",
+  "check": "Run `diskpart`, then `san`.",
+  "fix": "Set the policy with `san policy=OnlineAll`, then bring the disks online.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-16",
+  "stage": "After the move",
+  "symptom": "Hosts lose network links when a switch port channel is used",
+  "match": [
+   "lacp",
+   "bond",
+   "flapping"
+  ],
+  "cause": "The switch expects LACP and the AHV bond is still active-backup, or the other way round.",
+  "check": "Compare the bond mode of the virtual switch in Prism with the switch configuration.",
+  "fix": "Use the same mode on both sides. Active-backup needs no switch change and is the simplest start.",
+  "source": "General engineering practice"
+ },
+ {
+  "id": "AHV-17",
+  "stage": "After the move",
+  "symptom": "Backups fail, or old restore points are missing",
+  "match": [
+   "backup failed",
+   "restore point"
+  ],
+  "cause": "The backup job still points to vCenter. VMware snapshots and storage copies do not follow the VM.",
+  "check": "Look for the VM in the new AHV backup job. Restore one old backup to AHV as a test.",
+  "fix": "Create the AHV job before cutover, and keep the old backup server until its retention ends.",
+  "source": "Nutanix community, [end-to-end migration notes](https://next.nutanix.com/ahv-virtualization-27/end-to-end-migration-workflow-esxi-to-ahv-45993)"
+ },
+ {
+  "id": "AHV-18",
+  "stage": "After the move",
+  "symptom": "An application is slower than before",
+  "match": [
+   "cpu ready",
+   "latency"
+  ],
+  "cause": "The VM is wider than one processor socket, uses one disk for everything, or its host is overcommitted.",
+  "check": "Compare CPU ready time and disk latency in Prism with figures from before the move.",
+  "fix": "Match vCPUs to one socket, split data and logs across disks, and correct overcommitment.",
+  "source": "General engineering practice"
+ }
+]

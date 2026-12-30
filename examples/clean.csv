@@ -1,0 +1,3 @@
+name,app,os,firmware,esxi,vcpus,memory_gb,disks,os_disk_gb,largest_disk_gb,total_gb,snapshots,secure_boot,vtpm,rdm,independent_disk,shared_disk,encrypted,passthrough,tools_running,ipv6
+web-01,portal,Windows Server 2022,efi,8.0,4,16,2,100,200,300,0,no,no,no,no,no,no,no,yes,no
+app-01,portal,Red Hat Enterprise Linux 9,efi,8.0,4,16,2,100,200,300,0,no,no,no,no,no,no,no,yes,no

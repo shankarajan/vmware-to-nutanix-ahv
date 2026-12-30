@@ -1,0 +1,9 @@
+name,app,os,firmware,esxi,vcpus,memory_gb,disks,os_disk_gb,largest_disk_gb,total_gb,snapshots,secure_boot,vtpm,rdm,independent_disk,shared_disk,encrypted,passthrough,tools_running,ipv6
+sql-clu-01,finance,Windows Server 2022,efi,8.0,4,16,2,100,2000,4000,0,no,no,yes,no,yes,no,no,yes,no
+cad-07,design,Windows 11,efi,8.0,4,16,2,100,200,300,0,no,yes,no,no,no,no,yes,yes,no
+lab-01,lab,Windows Server 2022,efi,9.0,4,16,2,100,200,300,0,no,no,no,no,no,no,no,yes,no
+legacy-web,intranet,CentOS 8.4,efi,8.0,4,16,2,100,200,300,3,yes,no,no,no,no,no,no,yes,no
+print-02,print,Windows Server 2008 R2,bios,8.0,4,16,2,100,200,300,0,no,no,no,no,no,no,no,no,no
+hr-db,hr,Windows Server 2022,efi,8.0,4,16,2,100,200,300,0,no,no,no,yes,no,yes,no,yes,no
+files-01,files,Windows Server 2022,efi,8.0,4,16,2,100,9000,18000,0,no,no,no,no,no,no,no,yes,no
+web-01,portal,Windows Server 2022,efi,8.0,4,16,2,100,200,300,0,no,no,no,no,no,no,no,yes,no
